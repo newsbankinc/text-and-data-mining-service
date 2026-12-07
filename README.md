@@ -20,41 +20,43 @@
 
 ## Overview
 
-<!-- TODO: 2-3 sentences on what the service does and who it is for. -->
+The NewsBank Text and Data Mining (TDM) service gives researchers read-only, programmatic access to a large corpus of news articles, with tokenized text and named entities already extracted. This repository holds the starter notebooks and documentation for working with it.
 
-This repository holds the Text and Data Mining Service: notebooks, supporting code and documentation that let researchers analyze NewsBank content at scale.
+Start with **[Getting started](docs/getting-started.md)**, then read the **[dataset reference](docs/dataset.md)**.
 
 ## Repository layout
 
 ```
 .
 ├── docs/             Documentation and images
-│   └── images/       Branding and diagram assets
-├── notebooks/        Jupyter notebooks (examples and walkthroughs)
+│   ├── getting-started.md   Access, setup and efficient querying
+│   ├── dataset.md           Columns, tokenization, stopwords, entities
+│   ├── stopwords.txt        The stopword list applied to `tokenized`
+│   └── images/              Branding and diagram assets
+├── notebooks/        Starter notebooks
+│   ├── TDM_py_Starter.ipynb
+│   └── TDM_R_Starter.ipynb
 ├── src/              Reusable library code used by the notebooks
 └── README.md
 ```
 
-<!-- TODO: adjust once the structure is settled. -->
-
 ## Getting started
 
-```bash
-git clone https://github.com/newsbankinc/text-and-data-mining-service.git
-cd text-and-data-mining-service
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt   # TODO: add requirements.txt
-jupyter lab
-```
+1. Get an access token from NewsBank.
+2. Open [`notebooks/TDM_py_Starter.ipynb`](notebooks/TDM_py_Starter.ipynb) (Python) or [`notebooks/TDM_R_Starter.ipynb`](notebooks/TDM_R_Starter.ipynb) (R) in Google Colab or Jupyter.
+3. Run the first cell, enter your token, and query. Full steps are in [docs/getting-started.md](docs/getting-started.md).
+
+Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 
 ## Documentation
 
-<!-- TODO: link to API docs, data dictionaries, access requests, etc. -->
+- [Getting started](docs/getting-started.md): access, setup, working efficiently, troubleshooting
+- [Dataset reference](docs/dataset.md): columns, tokenization and stopwords, entities, duplicates, example queries
 
 ## Contributing
 
 1. Create a branch from `main`.
-2. Keep notebook outputs cleared before committing.
+2. Keep notebook outputs cleared and never commit a token (notebooks read it at runtime).
 3. Open a pull request for review.
 
 ## Contact
