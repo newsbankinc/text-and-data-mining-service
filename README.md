@@ -58,7 +58,7 @@ Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 
 ## Contact
 
-<!-- TODO: owning team / support contact. -->
+For customer service and technical support, visit [NewsBank Customer Service & Technical Support](https://www.newsbank.com/customer-service-technical-support).
 
 ---
 
