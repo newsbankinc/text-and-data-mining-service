@@ -9,7 +9,7 @@ This guide takes you from nothing to your first query against the NewsBank TDM c
    or post it in an issue.
 2. **A notebook environment:** [Google Colab](https://colab.research.google.com/) (no install) or
    a local Jupyter setup.
-3. **Acceptance of the TDM Terms and Conditions** that came with your access.
+3. **Acceptance of the NewsBank [Terms of Use](https://www.newsbank.com/terms-use-electronic-products).** Connecting from a notebook counts as accepting them.
 
 ## Choose a starter notebook
 

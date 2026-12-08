@@ -16,6 +16,8 @@
 
 ---
 
+> **Terms of Use.** Use of the TDM service is subject to the NewsBank [Terms of Use](https://www.newsbank.com/terms-use-electronic-products).
+
 > **Internal repository.** Contents are proprietary to NewsBank, inc. and are not for external distribution.
 
 ## Overview
@@ -44,12 +46,13 @@ Start with **[Getting started](docs/getting-started.md)**, then read the **[data
 
 1. Get an access token from NewsBank.
 2. Open [`notebooks/TDM_py_Starter.ipynb`](notebooks/TDM_py_Starter.ipynb) (Python) or [`notebooks/TDM_R_Starter.ipynb`](notebooks/TDM_R_Starter.ipynb) (R) in Google Colab or Jupyter.
-3. Run the first cell, enter your token, and query. Full steps are in [docs/getting-started.md](docs/getting-started.md).
+3. Run the first cell, enter your token, and query. By connecting you accept the [Terms of Use](https://www.newsbank.com/terms-use-electronic-products). Full steps are in [docs/getting-started.md](docs/getting-started.md).
 
 Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 
 ## Documentation
 
+- [Terms of Use](https://www.newsbank.com/terms-use-electronic-products)
 - [Getting started](docs/getting-started.md): access, setup, working efficiently, troubleshooting
 - [Dataset reference](docs/dataset.md): columns, tokenization and stopwords, entities, duplicates, example queries
 
