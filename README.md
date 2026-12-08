@@ -56,12 +56,6 @@ Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 - [Getting started](docs/getting-started.md): access, setup, working efficiently, troubleshooting
 - [Dataset reference](docs/dataset.md): columns, tokenization and stopwords, entities, duplicates, example queries
 
-## Contributing
-
-1. Create a branch from `main`.
-2. Keep notebook outputs cleared and never commit a token (notebooks read it at runtime).
-3. Open a pull request for review.
-
 ## Contact
 
 <!-- TODO: owning team / support contact. -->
