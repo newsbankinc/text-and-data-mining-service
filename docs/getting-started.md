@@ -33,7 +33,7 @@ over HTTPS and only downloads the columns and files your query needs.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install "newsbank-tdm @ git+https://github.com/newsbankinc/text-and-data-mining-service@v0.1.0#subdirectory=src/python" jupyterlab
+pip install "newsbank-tdm @ git+https://github.com/newsbankinc/text-and-data-mining-service@v0.1.1#subdirectory=src/python" jupyterlab
 export TDM_TOKEN="<your token>"
 jupyter lab notebooks/TDM_py_Starter.ipynb
 ```
@@ -41,7 +41,7 @@ jupyter lab notebooks/TDM_py_Starter.ipynb
 For R:
 
 ```r
-remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.1.0")
+remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.1.1")
 Sys.setenv(TDM_TOKEN = "<your token>")   # or set it in your shell
 library(newsbanktdm)
 connect()

@@ -4,7 +4,7 @@ Client helpers for the NewsBank Text and Data Mining (TDM) service. Same API as 
 package `newsbank-tdm`.
 
 ```r
-remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.1.0")
+remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.1.1")
 
 library(newsbanktdm)
 connect()                          # reads the TDM_TOKEN environment variable

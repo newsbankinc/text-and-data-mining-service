@@ -19,7 +19,7 @@ from .session import (
     select_files,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "TABLE_URL",
     "TERMS_URL",
