@@ -9,16 +9,16 @@
 </p>
 
 <p align="center">
-  <img alt="Visibility: private" src="https://img.shields.io/badge/visibility-private-lightgrey">
-  <img alt="Status: in development" src="https://img.shields.io/badge/status-in%20development-0060AA">
-  <img alt="Internal use" src="https://img.shields.io/badge/NewsBank-internal-000000">
+  <a href="https://www.newsbank.com/terms-use-electronic-products"><img alt="Terms of Use" src="https://img.shields.io/badge/Terms%20of%20Use-NewsBank-0060AA"></a>
+  <img alt="Access: token required" src="https://img.shields.io/badge/access-token%20required-lightgrey">
+  <img alt="Notebooks: Python and R" src="https://img.shields.io/badge/notebooks-Python%20%7C%20R-000000">
 </p>
 
 ---
 
 > **Terms of Use.** Use of the TDM service is subject to the NewsBank [Terms of Use](https://www.newsbank.com/terms-use-electronic-products).
 
-> **Internal repository.** Contents are proprietary to NewsBank, inc. and are not for external distribution.
+> **Read-only reference.** This repository is published for reading and cloning. It does not accept pull requests or issues. Accessing the data requires an access token issued by NewsBank.
 
 ## Overview
 
@@ -53,6 +53,7 @@ Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 ## Documentation
 
 - [Terms of Use](https://www.newsbank.com/terms-use-electronic-products)
+- [License](LICENSE): terms for the code and notebooks in this repository
 - [Getting started](docs/getting-started.md): access, setup, working efficiently, troubleshooting
 - [Dataset reference](docs/dataset.md): columns, tokenization and stopwords, entities, duplicates, example queries
 
@@ -63,5 +64,5 @@ For customer service and technical support, visit [NewsBank Customer Service & T
 ---
 
 <p align="center">
-  <sub>&copy; NewsBank, inc. All rights reserved.</sub>
+  <sub>&copy; NewsBank, inc. All rights reserved. See <a href="LICENSE">LICENSE</a>.</sub>
 </p>
