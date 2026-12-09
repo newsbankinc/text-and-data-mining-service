@@ -104,3 +104,20 @@ def test_live_smoke():
     assert int(df["n"][0]) > 0
     cols = tdm.q("SELECT * FROM tdm_data LIMIT 1").columns.tolist()
     assert cols[:2] == ["nb_internal_id", "publisher_id"] and "tokenized" in cols
+
+
+def test_declares_pyarrow_for_parquet_extracts():
+    # The starter notebook saves a local extract with DataFrame.to_parquet, which needs pyarrow.
+    import re
+    from pathlib import Path
+
+    pyproject = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text()
+    assert re.search(r'"pyarrow[>=<~! ]', pyproject)
+
+
+def test_dataframe_parquet_roundtrip(tmp_path):
+    import pandas as pd
+
+    path = tmp_path / "x.parquet"
+    pd.DataFrame({"a": [1, 2]}).to_parquet(path)
+    assert pd.read_parquet(path)["a"].tolist() == [1, 2]
