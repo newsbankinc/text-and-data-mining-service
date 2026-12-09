@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "newsbank-tdm"
+version = "0.1.0"
+description = "Client helpers for the NewsBank Text and Data Mining (TDM) service"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "LicenseRef-NewsBank-Proprietary"
+dependencies = [
+    "duckdb>=1.0",
+    "pandas>=1.5",
+    "requests>=2.28",
+    "ipywidgets>=8",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Documentation = "https://github.com/newsbankinc/text-and-data-mining-service/blob/main/docs/api.md"
+Terms = "https://www.newsbank.com/terms-use-electronic-products"
+
+[tool.setuptools.packages.find]
+include = ["newsbank_tdm*"]

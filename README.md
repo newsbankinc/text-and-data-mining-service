@@ -32,13 +32,16 @@ Start with **[Getting started](docs/getting-started.md)**, then read the **[data
 .
 ├── docs/             Documentation and images
 │   ├── getting-started.md   Access, setup and efficient querying
+│   ├── api.md               connect / scope / q, shared by Python and R
 │   ├── dataset.md           Columns, tokenization, stopwords, entities
 │   ├── stopwords.txt        The stopword list applied to `tokenized`
 │   └── images/              Branding and diagram assets
 ├── notebooks/        Starter notebooks
 │   ├── TDM_py_Starter.ipynb
 │   └── TDM_R_Starter.ipynb
-├── src/              Reusable library code used by the notebooks
+├── src/              Client packages used by the notebooks
+│   ├── python/              `newsbank-tdm` (pip-installable)
+│   └── r/                   `newsbanktdm` (installable with remotes)
 └── README.md
 ```
 
@@ -55,6 +58,7 @@ Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 - [Terms of Use](https://www.newsbank.com/terms-use-electronic-products)
 - [License](LICENSE): terms for the code and notebooks in this repository
 - [Getting started](docs/getting-started.md): access, setup, working efficiently, troubleshooting
+- [API reference](docs/api.md): `connect`, `scope` and `q` in Python and R
 - [Dataset reference](docs/dataset.md): columns, tokenization and stopwords, entities, duplicates, example queries
 
 ## Contact

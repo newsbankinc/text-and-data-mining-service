@@ -18,7 +18,7 @@ This guide takes you from nothing to your first query against the NewsBank TDM c
 | [TDM_py_Starter.ipynb](../notebooks/TDM_py_Starter.ipynb) | Python 3 | Token entry widget, pandas output |
 | [TDM_R_Starter.ipynb](../notebooks/TDM_R_Starter.ipynb) | R | Set the token as an environment variable or paste it into the connect cell |
 
-Both connect to the same table with [DuckDB](https://duckdb.org/), which reads the Parquet files
+Both use the NewsBank client package for their language (installed in the first cell) and connect to the same table with [DuckDB](https://duckdb.org/), which reads the Parquet files
 over HTTPS and only downloads the columns and files your query needs.
 
 ### In Google Colab
@@ -33,13 +33,24 @@ over HTTPS and only downloads the columns and files your query needs.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install duckdb pandas pyarrow requests ipywidgets jupyterlab
+pip install "newsbank-tdm @ git+https://github.com/newsbankinc/text-and-data-mining-service@v0.1.0#subdirectory=src/python" jupyterlab
 export TDM_TOKEN="<your token>"
 jupyter lab notebooks/TDM_py_Starter.ipynb
 ```
 
-For R: `install.packages(c("duckdb", "httr", "jsonlite", "R6"))`. Note that the first cell of the R
-notebook uses `apt-get` and is for Colab only; skip it locally.
+For R:
+
+```r
+remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.1.0")
+Sys.setenv(TDM_TOKEN = "<your token>")   # or set it in your shell
+library(newsbanktdm)
+connect()
+```
+
+The first cell of the R notebook uses `apt-get` and is for Colab only; skip it locally.
+
+The notebooks and packages share one API: `connect()`, `scope(start, end)` and `q(sql)`. See the
+[API reference](api.md).
 
 ## How the connection works
 
@@ -64,7 +75,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 
 The corpus is large. A few habits keep queries fast and your notebook from running out of memory.
 
-1. **Scope to a date window first.** Call `scope(start, end)` (set in the notebook's data cell)
+1. **Scope to a date window first.** Call `scope(start, end)`
    before querying. It limits `tdm_data` to the files for those days. Filtering only with a SQL
    `WHERE article_date ...` on the full view can take many minutes, because every file is
    considered. As a guide, counting one week takes about a second; entity or token aggregations
@@ -77,7 +88,7 @@ The corpus is large. A few habits keep queries fast and your notebook from runni
 
 ## Next steps
 
-- Read the [dataset reference](dataset.md) for the columns, tokenization and stopwords, and
+- Read the [API reference](api.md) and the [dataset reference](dataset.md) for the columns, tokenization and stopwords, and
   entity labels.
 - Run the example queries in the dataset reference against a one-day window.
 

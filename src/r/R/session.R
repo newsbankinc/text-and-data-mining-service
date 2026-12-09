@@ -1,0 +1,151 @@
+# Connection and query helpers for the NewsBank TDM service.
+#
+# Public API (kept identical to the Python package; see docs/api.md):
+#   connect(token = Sys.getenv("TDM_TOKEN"), table_url = TABLE_URL, ...)  -> TdmSession
+#   scope(start, end)                                                      -> invisible(n files)
+#   q(sql, label = "query")                                                -> data.frame
+
+#' @export
+TABLE_URL <- "https://tdm.newsbank.io/gold/tdm_gold_external/"
+#' @export
+TERMS_URL <- "https://www.newsbank.com/terms-use-electronic-products"
+TERMS_NOTICE <- paste0("By connecting you accept and acknowledge the NewsBank Terms of Use: ", TERMS_URL)
+
+.state <- new.env(parent = emptyenv())
+
+timed <- function(label, expr) {
+  t0 <- Sys.time()
+  res <- force(expr)
+  cat(sprintf("  [%s] %.1fs\n", label, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
+  res
+}
+sql_str <- function(x) paste0("'", gsub("'", "''", x, fixed = TRUE), "'")
+url_origin <- function(u) regmatches(u, regexpr("^https?://[^/]+", u))
+
+#' Return the files whose article_date=YYYY-MM-DD partition is within [start, end].
+#' @export
+select_files <- function(files, start, end) {
+  for (nm in c("start", "end")) {
+    v <- get(nm)
+    if (!is.character(v) || length(v) != 1 || !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", v))
+      stop(sprintf("%s must be a 'YYYY-MM-DD' date string, got %s", nm, format(v)))
+  }
+  if (start > end) stop(sprintf("start (%s) is after end (%s)", start, end))
+  m <- regmatches(files, regexpr("article_date=[0-9]{4}-[0-9]{2}-[0-9]{2}", files))
+  has <- grepl("article_date=[0-9]{4}-[0-9]{2}-[0-9]{2}", files)
+  d <- rep(NA_character_, length(files))
+  d[has] <- sub("article_date=", "", m)
+  files[has & d >= start & d <= end]
+}
+
+#' One authenticated DuckDB connection exposing the corpus as the view `tdm_data`.
+#' @export
+TdmSession <- R6::R6Class("TdmSession",
+  public = list(
+    con = NULL,
+    files = NULL,
+    initialize = function(token, table_url = TABLE_URL, threads = NULL, memory_limit = NULL) {
+      if (is.null(token) || !nzchar(token)) stop("A token is required.")
+      private$token <- token
+      private$table_url <- table_url
+      self$con <- DBI::dbConnect(duckdb::duckdb())
+      private$configure(threads, memory_limit)
+      self$files <- private$manifest()
+      private$create_view(self$files)
+    },
+    # Limit tdm_data to articles with article_date between start and end (inclusive).
+    # Do this before heavy queries: the full table is roughly 20,000 files.
+    scope = function(start, end) {
+      pick <- select_files(self$files, start, end)
+      if (!length(pick)) stop(sprintf("No files between %s and %s", start, end))
+      private$create_view(pick)
+      cat(sprintf("  tdm_data now covers %s to %s (%s files)\n", start, end,
+                  format(length(pick), big.mark = ",")))
+      invisible(length(pick))
+    },
+    # Run SQL and return a data.frame.
+    q = function(sql, label = "query") timed(label, DBI::dbGetQuery(self$con, sql)),
+    close = function() DBI::dbDisconnect(self$con, shutdown = TRUE)
+  ),
+  private = list(
+    token = NULL,
+    table_url = NULL,
+    create_view = function(files) {
+      DBI::dbExecute(self$con, sprintf(
+        "CREATE OR REPLACE VIEW tdm_data AS SELECT * FROM read_parquet([%s])",
+        paste(sql_str(files), collapse = ", ")))
+    },
+    configure = function(threads, memory_limit) {
+      con <- self$con
+      DBI::dbExecute(con, "INSTALL httpfs")
+      DBI::dbExecute(con, "LOAD httpfs")
+      tmp <- if (dir.exists("/content")) "/content/duckdb_tmp" else "./duckdb_tmp"
+      dir.create(tmp, recursive = TRUE, showWarnings = FALSE)
+      DBI::dbExecute(con, sprintf("SET temp_directory = %s", sql_str(tmp)))
+      # Tuning options; skipped quietly if this DuckDB version doesn't know one.
+      for (s in c("SET enable_http_metadata_cache = true", "SET http_retries = 3",
+                  "SET http_keep_alive = true", "SET preserve_insertion_order = false")) {
+        tryCatch(DBI::dbExecute(con, s), error = function(e) message("skipped: ", s))
+      }
+      if (!is.null(threads)) DBI::dbExecute(con, sprintf("SET threads TO %d", as.integer(threads)))
+      if (!is.null(memory_limit))
+        DBI::dbExecute(con, sprintf("SET memory_limit = %s", sql_str(memory_limit)))
+      # Bearer header for requests to the TDM service host only. DuckDB can't bind ? params in
+      # CREATE SECRET, so the value is inlined (quote-escaped).
+      DBI::dbExecute(con, sprintf(
+        "CREATE OR REPLACE SECRET tdm_http (TYPE HTTP, EXTRA_HTTP_HEADERS MAP {'Authorization': %s}, SCOPE %s)",
+        sql_str(paste("Bearer", private$token)), sql_str(url_origin(private$table_url))))
+    },
+    manifest = function() {
+      sep <- if (grepl("?", private$table_url, fixed = TRUE)) "&" else "?"
+      url <- paste0(private$table_url, sep, "manifest=1")
+      files <- timed("manifest", {
+        r <- httr::GET(url, httr::add_headers(Authorization = paste("Bearer", private$token)),
+                       httr::timeout(60))
+        body <- httr::content(r, "text", encoding = "UTF-8")
+        if (httr::http_error(r))
+          stop(sprintf("Manifest request failed: HTTP %s - %s", httr::status_code(r), substr(body, 1, 300)))
+        jsonlite::fromJSON(body)$files
+      })
+      if (is.data.frame(files)) files <- files[[if ("url" %in% names(files)) "url" else 1]]
+      files <- as.character(unlist(files))
+      if (!length(files)) stop("Manifest returned no files")
+      # Resolve any relative paths against the table URL's host.
+      rel <- !grepl("^https?://", files)
+      files[rel] <- paste0(url_origin(private$table_url), "/", sub("^/", "", files[rel]))
+      cat(sprintf("  %s parquet files in the table\n", format(length(files), big.mark = ",")))
+      files
+    }
+  )
+)
+
+#' Connect to the corpus and make the session current for `scope()` and `q()`.
+#'
+#' Token lookup order: the `token` argument, then the `TDM_TOKEN` environment variable.
+#' Unlike the Python package there is no token box; R has no portable notebook widget.
+#' @export
+connect <- function(token = Sys.getenv("TDM_TOKEN"), table_url = TABLE_URL, ...) {
+  if (is.null(token) || !nzchar(token) || token == "PASTE_NEW_TOKEN_HERE")
+    stop("No token found. Set the TDM_TOKEN environment variable or call connect(token = ...).")
+  cat(TERMS_NOTICE, "\n", sep = "")
+  if (!is.null(.state$session)) try(.state$session$close(), silent = TRUE)
+  .state$session <- TdmSession$new(token, table_url, ...)
+  cat("Connected.\n")
+  invisible(.state$session)
+}
+
+#' Return the current session, or stop if `connect()` hasn't succeeded yet.
+#' @export
+current_session <- function() {
+  if (is.null(.state$session)) stop("Not connected. Call connect() first.")
+  .state$session
+}
+
+#' Limit `tdm_data` to a date window on the current session.
+#' @export
+scope <- function(start, end) current_session()$scope(start, end)
+
+#' Run SQL on the current session and return a data.frame. Note: this masks `base::q()`
+#' (quit) once the package is attached; use `base::q()` to quit R.
+#' @export
+q <- function(sql, label = "query") current_session()$q(sql, label)

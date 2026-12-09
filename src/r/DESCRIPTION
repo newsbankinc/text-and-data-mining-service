@@ -1,0 +1,14 @@
+Package: newsbanktdm
+Type: Package
+Title: Client Helpers for the NewsBank Text and Data Mining Service
+Version: 0.1.0
+Description: Connect to the NewsBank Text and Data Mining (TDM) corpus over HTTPS,
+    limit it to a date window, and query it with SQL through DuckDB. Mirrors the
+    Python package 'newsbank-tdm' (connect, scope, q). Use of the service is subject
+    to the NewsBank Terms of Use <https://www.newsbank.com/terms-use-electronic-products>.
+Authors@R: person("NewsBank, inc.", role = c("aut", "cph"))
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Imports: duckdb (>= 1.0.0), DBI, httr, jsonlite, R6
+URL: https://github.com/newsbankinc/text-and-data-mining-service

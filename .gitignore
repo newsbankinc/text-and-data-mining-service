@@ -3,3 +3,13 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .env
+
+# Python packaging / test artifacts
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# Local DuckDB scratch and working extracts
+duckdb_tmp/
+tdm_working.parquet
