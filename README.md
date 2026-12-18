@@ -7,7 +7,6 @@
 <p align="center">
   Notebooks and tooling for text and data mining (TDM) of NewsBank content.
 </p>
-
 <p align="center">
   <a href="https://www.newsbank.com/terms-use-electronic-products"><img alt="Terms of Use" src="https://img.shields.io/badge/Terms%20of%20Use-NewsBank-0060AA"></a>
   <img alt="Access: token required" src="https://img.shields.io/badge/access-token%20required-lightgrey">
@@ -16,9 +15,9 @@
 
 ---
 
-> **Terms of Use.** Use of the TDM service is subject to the NewsBank [Terms of Use](https://www.newsbank.com/terms-use-electronic-products).
+> **Terms of Use.** Access to and use of the TDM Service are subject to NewsBank's TDM Researcher Terms and Conditions and [Terms of Use for Electronic Products](https://www.newsbank.com/terms-use-electronic-products). Researchers must affirmatively accept both sets of terms before obtaining an access token.
 
-> **Read-only reference.** This repository is published for reading and cloning. It does not accept pull requests or issues. Accessing the data requires an access token issued by NewsBank.
+> **Read-only reference.** This repository is published for reading and cloning. It does not accept pull requests or issues. Use, modification and redistribution of the repository materials are subject to the [Repository License](LICENSE). Accessing the data requires an access token issued by NewsBank.
 
 ## Overview
 
@@ -27,7 +26,6 @@ The NewsBank Text and Data Mining (TDM) service gives researchers read-only, pro
 Start with **[Getting started](docs/getting-started.md)**, then read the **[dataset reference](docs/dataset.md)**.
 
 ## Repository layout
-
 ```
 .
 ├── docs/             Documentation and images
@@ -42,24 +40,36 @@ Start with **[Getting started](docs/getting-started.md)**, then read the **[data
 ├── src/              Client packages used by the notebooks
 │   ├── python/              `newsbank-tdm` (pip-installable)
 │   └── r/                   `newsbanktdm` (installable with remotes)
+├── LICENSE
 └── README.md
 ```
 
 ## Getting started
 
-1. Get an access token from NewsBank.
+1. Accept NewsBank's TDM Researcher Terms and Conditions and [Terms of Use for Electronic Products](https://www.newsbank.com/terms-use-electronic-products) through the TDM Service and obtain an access token from NewsBank.
 2. Open [`notebooks/TDM_py_Starter.ipynb`](notebooks/TDM_py_Starter.ipynb) (Python) or [`notebooks/TDM_R_Starter.ipynb`](notebooks/TDM_R_Starter.ipynb) (R) in Google Colab or Jupyter.
-3. Run the first cell, enter your token, and query. By connecting you accept the [Terms of Use](https://www.newsbank.com/terms-use-electronic-products). Full steps are in [docs/getting-started.md](docs/getting-started.md).
+3. Run the first cell, enter your token, and query in accordance with the terms you accepted. Full steps are in [docs/getting-started.md](docs/getting-started.md).
 
 Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 
 ## Documentation
 
-- [Terms of Use](https://www.newsbank.com/terms-use-electronic-products)
-- [License](LICENSE): terms for the code and notebooks in this repository
+- TDM Researcher Terms and Conditions
+- [Terms of Use for Electronic Products](https://www.newsbank.com/terms-use-electronic-products)
+- [Repository License](LICENSE): terms for the code, notebooks, documentation and other NewsBank materials in this repository
 - [Getting started](docs/getting-started.md): access, setup, working efficiently, troubleshooting
 - [API reference](docs/api.md): `connect`, `scope` and `q` in Python and R
 - [Dataset reference](docs/dataset.md): columns, tokenization and stopwords, entities, duplicates, example queries
+
+## License
+
+The source code, sample notebooks, documentation and other NewsBank materials in this repository are provided under the accompanying [NewsBank Research: Text and Data Mining Service Repository License](LICENSE). These materials are intended to facilitate evaluation and authorized use of the NewsBank Research: Text and Data Mining Service.
+
+Please review the [LICENSE](LICENSE) file for permitted uses, redistribution requirements, attribution requirements and applicable restrictions.
+
+The Repository License does not grant access to or rights in NewsBank Content, TDM Datasets or the TDM Service. Access to and use of the TDM Service require separate authorization and acceptance of the applicable TDM Researcher Terms and Conditions and NewsBank's [Terms of Use for Electronic Products](https://www.newsbank.com/terms-use-electronic-products).
+
+Third-party software and libraries remain subject to their respective license terms.
 
 ## Contact
 

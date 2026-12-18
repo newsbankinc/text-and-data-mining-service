@@ -1,43 +1,108 @@
-NewsBank, inc. Text and Data Mining Service: Code and Notebooks
-Copyright (c) 2026 NewsBank, inc. All rights reserved.
+NewsBank Research: Text and Data Mining Service
+Repository License
 
-This license covers the source code, notebooks and documentation in this repository (the
-"Materials"). It does not cover NewsBank content, data or any other material accessed through
-the NewsBank Text and Data Mining service, which is governed solely by the NewsBank Terms of
-Use (https://www.newsbank.com/terms-use-electronic-products) and any agreement between you and
-NewsBank.
+Copyright (c) 2026 NewsBank, Inc. All rights reserved.
 
-1. Permitted use. Subject to this license, NewsBank grants you a limited, non-exclusive,
-   non-transferable, revocable license to view, clone and run the Materials, and to modify them
-   for your own use, solely in order to access and analyze NewsBank content through the NewsBank
-   Text and Data Mining service under a valid access token issued to you by NewsBank and in
-   accordance with the NewsBank Terms of Use.
+This Repository License ("License") governs the use of the source code, sample code, software libraries, scripts, notebooks, documentation and other materials made available by NewsBank, Inc. ("NewsBank") in this repository (collectively, the "Materials").
 
-2. Restrictions. You may not, without NewsBank's prior written permission: (a) redistribute,
-   publish, sublicense, sell or otherwise make the Materials, or modified versions of them,
-   available to any third party; (b) use the Materials for any purpose other than the one
-   described in section 1; (c) remove or alter any copyright or license notice; or (d) use the
-   Materials to circumvent, probe or interfere with the access controls or operation of the
-   NewsBank Text and Data Mining service.
+The Materials are provided to facilitate access to and authorized use of the NewsBank Research: Text and Data Mining Service ("TDM Service"). By downloading, copying, modifying, executing or otherwise using the Materials pursuant to the permissions granted herein, you agree to comply with this License.
 
-3. No rights to content. Nothing in this license grants any right to NewsBank content or data,
-   or to the NewsBank name, logos or other trademarks. The logo and branding in this repository
-   may not be used outside of unmodified copies of the Materials.
+1. Limited License Grant
 
-4. Ownership. NewsBank and its licensors retain all right, title and interest in the Materials.
-   All rights not expressly granted are reserved.
+Subject to your compliance with this License, NewsBank grants you a limited, nonexclusive, nontransferable, royalty-free license to:
 
-5. Termination. This license ends automatically if you breach it, or when your access to the
-   NewsBank Text and Data Mining service ends. On termination you must stop using the Materials
-   and delete your copies.
+(a) View, download, clone and copy the Materials for the purpose of evaluating or facilitating use of the TDM Service;
 
-6. No warranty. The Materials are provided "as is" and "as available", without warranty of any
-   kind, express or implied, including warranties of merchantability, fitness for a particular
-   purpose and non-infringement.
+(b) Execute, modify and adapt the Materials solely in connection with your authorized use of the TDM Service and related research activities; and
 
-7. Limitation of liability. To the maximum extent permitted by law, NewsBank will not be liable
-   for any indirect, incidental, special, consequential or punitive damages, or for any loss of
-   data or profits, arising out of or related to your use of the Materials.
+(c) Reproduce and distribute the Materials, including modified versions or portions thereof, to the limited extent reasonably necessary to document, support or enable the reproduction of research conducted through authorized use of the TDM Service, subject to Sections 2 and 3 of this License.
 
-Questions about this license or requests for permission: see
-https://www.newsbank.com/customer-service-technical-support
+Expiration of an individual TDM Service access token does not, by itself, terminate your right to use the Materials in connection with research activities that remain authorized under the applicable TDM Researcher Terms and Conditions.
+
+2. Restrictions on Use and Distribution
+
+Except as expressly permitted under this License or otherwise authorized in advance in writing by NewsBank, you may not:
+
+(a) Use the Materials for purposes unrelated to the evaluation or authorized use of the TDM Service;
+
+(b) Sell, sublicense, commercially distribute or otherwise commercially exploit the Materials or any modified versions thereof;
+
+(c) Use, adapt or incorporate the Materials into any other product or service, including any product or service that competes with or provides an alternative to the TDM Service;
+
+(d) Publish, redistribute or otherwise make the Materials or modified versions thereof available to others, except as expressly permitted under Section 1(c);
+
+(e) Remove, obscure or alter any copyright, attribution, trademark, proprietary rights or license notices contained in or accompanying the Materials; or
+
+(f) Represent that NewsBank has approved, endorsed, certified or sponsored your research, modifications, products or services without NewsBank's prior written authorization.
+
+Any distribution permitted under Section 1(c) must be solely for noncommercial academic, educational or scholarly research purposes. All NewsBank Materials included in such distribution shall remain subject to this License and may not be distributed under alternative license terms that grant rights inconsistent with this License.
+
+Nothing in this License restricts rights expressly granted under the applicable terms of the repository hosting platform solely with respect to functionality provided by that platform.
+
+3. Attribution and Modifications
+
+Any permitted distribution or publication of the Materials, including modified versions or portions thereof, must:
+
+(a) Retain all applicable NewsBank copyright, attribution, proprietary rights and license notices;
+
+(b) Include a copy of this License or a link to the applicable version of this License maintained by NewsBank;
+
+(c) Clearly identify any material modifications made to the Materials so that such modifications are not attributed to NewsBank; and
+
+(d) Include the following acknowledgment:
+
+"Includes materials developed by NewsBank, Inc. for the NewsBank Research: Text and Data Mining Service."
+
+Nothing in this License prohibits you from publishing or separately licensing your independently developed research code, methodologies or research findings, provided that doing so does not grant additional rights in the Materials or violate the applicable terms governing access to and use of the TDM Service or NewsBank Content.
+
+4. No Rights to NewsBank Content or the TDM Service
+
+This License applies solely to the Materials and does not grant any right to access or use the TDM Service, NewsBank's data endpoints, databases, articles, datasets, metadata or other Content made available by NewsBank or its content providers.
+
+Access to and use of the TDM Service and associated Content remain subject to the applicable institutional license agreement, NewsBank's TDM Researcher Terms and Conditions, and NewsBank's Terms of Use for Electronic Products (https://www.newsbank.com/terms-use-electronic-products).
+
+Nothing in this License expands, modifies or supersedes the rights, restrictions or obligations established under those agreements or terms, including restrictions concerning artificial intelligence, machine learning, Content sharing, retention, deletion and publication of research output.
+
+Permission to distribute the Materials under this License does not constitute permission to distribute NewsBank Content, TDM Datasets, access credentials, access tokens, restricted models or other materials subject to the TDM Researcher Terms and Conditions.
+
+5. Ownership and Third-Party Materials
+
+As between you and NewsBank, NewsBank retains all right, title and interest in and to the Materials originally provided by NewsBank, including all applicable intellectual property rights.
+
+Except for the limited rights expressly granted under this License, no other rights or licenses are granted, whether by implication, estoppel or otherwise.
+
+You retain any rights you may have in your independently developed code and original contributions, subject to NewsBank's continuing rights in any underlying Materials incorporated therein and the restrictions of this License.
+
+Third-party software, libraries or other materials identified as being subject to separate license terms remain governed by their respective licenses. Nothing in this License is intended to restrict or supersede rights granted under such third-party licenses.
+
+No license to use NewsBank's names, trademarks, service marks or logos is granted, except for the limited purpose of providing accurate attribution as required under this License.
+
+6. Disclaimer of Warranties and Support
+
+THE MATERIALS ARE PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING, WITHOUT LIMITATION, WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, ACCURACY, RELIABILITY, SECURITY OR COMPATIBILITY.
+
+NEWSBANK DOES NOT WARRANT THAT THE MATERIALS WILL BE ERROR-FREE, UNINTERRUPTED, COMPLETE, CURRENT OR SUITABLE FOR ANY PARTICULAR RESEARCH PURPOSE OR COMPUTING ENVIRONMENT.
+
+You are solely responsible for evaluating the suitability of the Materials for your intended use, testing any code or modifications, maintaining appropriate safeguards and backups, and verifying the accuracy and reliability of your research methods, findings and results.
+
+Unless separately agreed to in writing by NewsBank, NewsBank has no obligation under this License to maintain, update, correct, enhance or provide technical support for the Materials.
+
+7. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, NEWSBANK AND ITS AFFILIATES, OFFICERS, DIRECTORS, EMPLOYEES, AGENTS AND LICENSORS SHALL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, INCLUDING, WITHOUT LIMITATION, LOSS OR CORRUPTION OF DATA, LOSS OF PROFITS, LOSS OF RESEARCH RESULTS, BUSINESS INTERRUPTION OR PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, ARISING OUT OF OR RELATING TO THE MATERIALS, THIS LICENSE OR THE USE OF OR INABILITY TO USE THE MATERIALS, WHETHER BASED IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR ANY OTHER LEGAL THEORY, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+Nothing in this License excludes or limits liability to the extent such exclusion or limitation is prohibited by applicable law.
+
+8. Termination
+
+Your rights under this License shall automatically terminate if you fail to comply with its terms.
+
+Your right to execute, modify or otherwise use the Materials in connection with the TDM Service shall also terminate when your authorization to conduct the applicable research activities under the TDM Researcher Terms and Conditions ends.
+
+Upon termination for breach, you must cease exercising the rights granted under this License and delete your copies of the Materials and modified versions thereof, except as otherwise expressly authorized in writing by NewsBank or required by applicable law.
+
+Expiration or termination of your authorized access to the TDM Service shall not, by itself, require deletion of previously published research materials that were distributed in compliance with this License or independently developed research code and permitted TDM Output. Any NewsBank Materials included in such publications shall remain subject to this License.
+
+The provisions concerning restrictions on use and distribution, attribution, ownership, reservation of rights, disclaimers of warranties and limitations of liability shall survive termination to the extent necessary to give effect to their terms.
+
+All rights not expressly granted herein are reserved by NewsBank, Inc.

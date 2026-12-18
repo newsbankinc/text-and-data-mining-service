@@ -58,8 +58,44 @@ The notebooks and packages share one API: `connect()`, `scope(start, end)` and `
 - **Authentication:** every request carries `Authorization: Bearer <token>`. The notebooks set
   this for you.
 - **Manifest:** `GET <endpoint>?manifest=1` returns JSON with a `files` list of all Parquet file
-  URLs (about 19,700) plus the table version. The notebooks read it once and expose the files as
+  URLs (about 21,800) plus the table version. The notebooks read it once and expose the files as
   a SQL view named `tdm_data`.
+
+### How big is the data?
+
+These figures help you size a date window before you pull it. They were measured from the Parquet
+metadata of every file in the manifest (table version 337, December 2026). They grow as new
+content is added, so treat them as a guide.
+
+| | Average | Median | Largest |
+|---|---|---|---|
+| Articles (rows) per Parquet file | about 50,000 | about 22,700 | about 737,000 |
+| Size per Parquet file (compressed) | about 108 MB | about 56 MB | about 945 MB |
+| Articles per day | about 62,500 | about 36,600 | |
+| Size per day (compressed) | about 135 MB | | about 946 MB |
+
+- **Whole corpus:** about 1.09 billion rows in 21,800 files across 17,430 days, about 2.35 TB
+  compressed.
+- **Per article:** about 2.2 KB compressed with all columns.
+- **Recent years are much larger.** Days since 2010 average 120,000 to 150,000 articles and
+  250 to 300 MB. Days before 1980 hold only a handful. A busy recent day, such as the default
+  `2020-03-11`, has about 203,000 rows and about 415 MB.
+- **Most of the size is three columns.** `tokenized` is about 65% of the bytes, `entities` about
+  17% and `snippet` about 16%. The other nine columns together are under 2%. A query that selects
+  only metadata columns (`paper_name`, `article_date`, IDs) reads a small fraction of each file.
+- **Memory is larger than file size.** Parquet is compressed: decoded data is roughly 1.8 times
+  larger, and a pandas or R data frame larger still, especially with the list columns. For
+  example, the 415 MB of `2020-03-11` decodes to about 750 MB before any data-frame overhead. Start
+  with `LIMIT`, fewer columns or aggregation in SQL, and pull full rows only when you need them.
+
+Rough sizing for a recent date window with all columns:
+
+| Window | Articles | Compressed size to read |
+|---|---|---|
+| 1 day | about 150,000 | about 300 MB |
+| 1 week | about 1 million | about 2 GB |
+| 1 month | about 4.5 million | about 9 GB |
+| 1 year | about 55 million | about 110 GB |
 
 You can check your token without a notebook:
 
