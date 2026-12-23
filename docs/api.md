@@ -15,16 +15,16 @@ change one language, change the other and update this page in the same commit.
 Python:
 
 ```bash
-pip install "newsbank-tdm @ git+https://github.com/newsbankinc/text-and-data-mining-service@v0.1.1#subdirectory=src/python"
+pip install "newsbank-tdm @ git+https://github.com/newsbankinc/text-and-data-mining-service@v0.2.0#subdirectory=src/python"
 ```
 
 R:
 
 ```r
-remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.1.1")
+remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.2.0")
 ```
 
-Pin a release tag (`v0.1.1`) so a later change cannot silently alter a saved notebook.
+Pin a release tag (`v0.2.0`) so a later change cannot silently alter a saved notebook.
 
 ## `connect`
 
