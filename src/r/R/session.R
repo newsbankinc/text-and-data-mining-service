@@ -1,12 +1,15 @@
 # Connection and query helpers for the NewsBank TDM service.
 #
 # Public API (kept identical to the Python package; see docs/api.md):
-#   connect(token = Sys.getenv("TDM_TOKEN"), table_url = TABLE_URL, ...)  -> TdmSession
+#   connect(token = Sys.getenv("TDM_TOKEN"), table_url = TABLE_URL,
+#           locations_url = LOCATIONS_URL, ...)                            -> TdmSession
 #   scope(start, end)                                                      -> invisible(n files)
 #   q(sql, label = "query")                                                -> data.frame
 
 #' @export
 TABLE_URL <- "https://tdm.newsbank.io/gold/tdm_gold_external/"
+#' @export
+LOCATIONS_URL <- "https://tdm.newsbank.io/gold2/tdm_gold_publication_locations/"
 #' @export
 TERMS_URL <- "https://www.newsbank.com/terms-use-electronic-products"
 TERMS_NOTICE <- paste0("By connecting you accept and acknowledge the NewsBank Terms of Use: ", TERMS_URL)
@@ -38,20 +41,28 @@ select_files <- function(files, start, end) {
   files[has & d >= start & d <= end]
 }
 
-#' One authenticated DuckDB connection exposing the corpus as the view `tdm_data`.
+#' One authenticated DuckDB connection.
+#'
+#' Articles are the view `tdm_data`. If the token also covers the publication locations table,
+#' it is loaded as the local table `tdm_locations` and `has_locations` is TRUE.
 #' @export
 TdmSession <- R6::R6Class("TdmSession",
   public = list(
     con = NULL,
     files = NULL,
-    initialize = function(token, table_url = TABLE_URL, threads = NULL, memory_limit = NULL) {
+    has_locations = FALSE,
+    initialize = function(token, table_url = TABLE_URL, threads = NULL, memory_limit = NULL,
+                          locations_url = LOCATIONS_URL) {
       if (is.null(token) || !nzchar(token)) stop("A token is required.")
       private$token <- token
       private$table_url <- table_url
+      private$locations_url <- locations_url
       self$con <- DBI::dbConnect(duckdb::duckdb())
       private$configure(threads, memory_limit)
-      self$files <- private$manifest()
+      self$files <- private$manifest(private$table_url)
+      cat(sprintf("  %s parquet files in the table\n", format(length(self$files), big.mark = ",")))
       private$create_view(self$files)
+      if (!is.null(locations_url)) private$load_locations()
     },
     # Limit tdm_data to articles with article_date between start and end (inclusive).
     # Do this before heavy queries: the full table is roughly 20,000 files.
@@ -70,6 +81,7 @@ TdmSession <- R6::R6Class("TdmSession",
   private = list(
     token = NULL,
     table_url = NULL,
+    locations_url = NULL,
     create_view = function(files) {
       DBI::dbExecute(self$con, sprintf(
         "CREATE OR REPLACE VIEW tdm_data AS SELECT * FROM read_parquet([%s])",
@@ -96,10 +108,27 @@ TdmSession <- R6::R6Class("TdmSession",
         "CREATE OR REPLACE SECRET tdm_http (TYPE HTTP, EXTRA_HTTP_HEADERS MAP {'Authorization': %s}, SCOPE %s)",
         sql_str(paste("Bearer", private$token)), sql_str(url_origin(private$table_url))))
     },
-    manifest = function() {
-      sep <- if (grepl("?", private$table_url, fixed = TRUE)) "&" else "?"
-      url <- paste0(private$table_url, sep, "manifest=1")
-      files <- timed("manifest", {
+    # Copy the (small) publication locations table into this session as tdm_locations.
+    # Articles stay usable if this fails, so problems are reported rather than raised.
+    load_locations = function() {
+      tryCatch({
+        files <- private$manifest(private$locations_url, "locations manifest")
+        DBI::dbExecute(self$con, sprintf(
+          "CREATE OR REPLACE TABLE tdm_locations AS SELECT * FROM read_parquet([%s])",
+          paste(sql_str(files), collapse = ", ")))
+        n <- DBI::dbGetQuery(self$con, "SELECT count(*) AS n FROM tdm_locations")$n
+        self$has_locations <- TRUE
+        cat(sprintf("  %s publication locations in tdm_locations\n", format(n, big.mark = ",")))
+      }, error = function(e) {
+        why <- if (grepl("HTTP 40[13]", conditionMessage(e)))
+          "this token does not cover the publication locations table" else conditionMessage(e)
+        cat("  tdm_locations not available: ", why, "\n", sep = "")
+      })
+    },
+    manifest = function(table_url, label = "manifest") {
+      sep <- if (grepl("?", table_url, fixed = TRUE)) "&" else "?"
+      url <- paste0(table_url, sep, "manifest=1")
+      files <- timed(label, {
         r <- httr::GET(url, httr::add_headers(Authorization = paste("Bearer", private$token)),
                        httr::timeout(60))
         body <- httr::content(r, "text", encoding = "UTF-8")
@@ -112,14 +141,16 @@ TdmSession <- R6::R6Class("TdmSession",
       if (!length(files)) stop("Manifest returned no files")
       # Resolve any relative paths against the table URL's host.
       rel <- !grepl("^https?://", files)
-      files[rel] <- paste0(url_origin(private$table_url), "/", sub("^/", "", files[rel]))
-      cat(sprintf("  %s parquet files in the table\n", format(length(files), big.mark = ",")))
+      files[rel] <- paste0(url_origin(table_url), "/", sub("^/", "", files[rel]))
       files
     }
   )
 )
 
 #' Connect to the corpus and make the session current for `scope()` and `q()`.
+#'
+#' Creates `tdm_data` (articles) and, if the token covers it, `tdm_locations` (where each
+#' publication is based). Pass `locations_url = NULL` to skip the locations table.
 #'
 #' Token lookup order: the `token` argument, then the `TDM_TOKEN` environment variable.
 #' Unlike the Python package there is no token box; R has no portable notebook widget.

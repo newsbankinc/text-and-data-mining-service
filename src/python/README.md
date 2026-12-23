@@ -8,6 +8,7 @@ from newsbank_tdm import connect, scope, q
 connect()                          # token box, or reads the TDM_TOKEN environment variable
 scope("2020-03-11", "2020-03-11")  # limit to a date window before heavy queries
 q("SELECT count(*) FROM tdm_data")
+q("SELECT * FROM tdm_locations LIMIT 5")  # where each publication is based
 ```
 
 See [docs/api.md](../../docs/api.md) for the full API, shared with the R package, and

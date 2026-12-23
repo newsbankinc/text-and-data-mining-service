@@ -9,6 +9,7 @@
 Use of the service is subject to https://www.newsbank.com/terms-use-electronic-products
 """
 from .session import (
+    LOCATIONS_URL,
     TABLE_URL,
     TERMS_URL,
     TdmSession,
@@ -19,8 +20,9 @@ from .session import (
     select_files,
 )
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 __all__ = [
+    "LOCATIONS_URL",
     "TABLE_URL",
     "TERMS_URL",
     "TdmSession",

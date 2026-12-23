@@ -1,7 +1,7 @@
 Package: newsbanktdm
 Type: Package
 Title: Client Helpers for the NewsBank Text and Data Mining Service
-Version: 0.1.1
+Version: 0.2.0
 Description: Connect to the NewsBank Text and Data Mining (TDM) corpus over HTTPS,
     limit it to a date window, and query it with SQL through DuckDB. Mirrors the
     Python package 'newsbank-tdm' (connect, scope, q). Use of the service is subject

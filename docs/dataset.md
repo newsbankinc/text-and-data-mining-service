@@ -1,8 +1,9 @@
 # Dataset Reference
 
-The TDM corpus is a single table (`tdm_gold_external`) of news article records. Each row is one
-article, with pre-computed text-mining features so you can start analyzing without running your
-own NLP pipeline.
+The TDM corpus is a table (`tdm_gold_external`) of news article records, plus a small lookup table
+of [publication locations](#publication-locations). Each row of the articles table is one article,
+with pre-computed text-mining features so you can start analyzing without running your own NLP
+pipeline.
 
 - **Format:** Parquet files, partitioned by `article_date` (one folder per day).
 - **Coverage:** `article_date` from 1959-05-01 to 2026-12-31 (some future-dated rows exist for
@@ -115,6 +116,39 @@ SELECT * FROM tdm_data
 QUALIFY row_number() OVER (PARTITION BY nb_internal_id ORDER BY __START_AT DESC) = 1
 ```
 
+## Publication locations
+
+`tdm_gold_publication_locations` says where each publication is based. Use it to choose which
+publications to study, then pull their articles for a date window. The client packages load it as
+`tdm_locations`.
+
+- **Size:** about 15,000 rows, one per publication (with a few repeats), in one small file.
+- **Link to articles:** `publisher_id`, present in both tables.
+- **Dates:** none. `scope()` does not affect it.
+- **Endpoint:** `https://tdm.newsbank.io/gold2/tdm_gold_publication_locations/` (note `gold2`; articles
+  are under `gold`). Your token must cover both tables.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `publisher_id` | string | Unique ID of the publisher. Matches `publisher_id` in the articles table. |
+| `language` | string | Language of the publication. Currently always `English`. |
+| `paper_name` | string | Name of the newspaper or publication source. |
+| `city` | string | City. Blank for about 19% of rows. |
+| `state` | string | 2-letter code for US states (`FL`), full name elsewhere (`Ontario`, `New South Wales`). `National` for US publications not tied to a state. Often blank outside the US. |
+| `country` | string | Country. The US is `USA`. The UK is split into `England`, `Scotland`, `Wales`, `Northern Ireland` and `UK Sources`. Always filled in. |
+| `county` | string | County. May list several, separated by commas. Blank for about 38% of rows. |
+| `Continent` | string | One of `North America`, `Europe/UK`, `Asia`, `Australia/Oceania`, `Middle East`, `Africa`, `South America`. |
+| `Region` | string | US region, such as `South Atlantic` or `New England`. Blank outside the US. |
+
+Missing values are empty strings (`''`), not nulls, so test with `state <> ''`.
+
+About 50 publications have more than one row, usually because of a name variant or a different
+place or county. Filter with
+`publisher_id IN (SELECT ...)`; a plain `JOIN` would return their articles more than once.
+
+The location is where the publication is based, not what an article is about. For places mentioned in
+an article, use the `GPE` and `LOC` [entities](#entities).
+
 ## Example queries
 
 Run these after scoping `tdm_data` to a date window (see [Getting started](getting-started.md)).
@@ -148,4 +182,13 @@ variants `'coronavirus,'` and `'coronavirus.'`):
 
 ```sql
 SELECT count(*) FROM tdm_data WHERE list_contains(tokenized, 'coronavirus')
+```
+
+Articles per day from publications based in one state:
+
+```sql
+SELECT article_date, count(*) AS articles
+FROM tdm_data
+WHERE publisher_id IN (SELECT publisher_id FROM tdm_locations WHERE state = 'FL')
+GROUP BY 1 ORDER BY 1
 ```
