@@ -2,7 +2,7 @@
 
 Public API (kept identical to the R package; see docs/api.md):
 
-    connect(token=None, table_url=TABLE_URL, ...) -> TdmSession
+    connect(token=None, table_url=TABLE_URL, locations_url=LOCATIONS_URL, ...) -> TdmSession
     scope(start, end)                              -> None
     q(sql, label="query")                          -> pandas.DataFrame
 """
@@ -17,6 +17,7 @@ import duckdb
 import requests
 
 TABLE_URL = "https://tdm.newsbank.io/gold/tdm_gold_external/"
+LOCATIONS_URL = "https://tdm.newsbank.io/gold2/tdm_gold_publication_locations/"
 TERMS_URL = "https://www.newsbank.com/terms-use-electronic-products"
 TERMS_NOTICE = f"By connecting you accept and acknowledge the NewsBank Terms of Use: {TERMS_URL}"
 
@@ -48,17 +49,35 @@ def select_files(files, start, end):
     return picked
 
 
-class TdmSession:
-    """One authenticated DuckDB connection exposing the corpus as the view ``tdm_data``."""
+class ManifestError(RuntimeError):
+    """A table's manifest request was refused. ``status`` is the HTTP status code."""
 
-    def __init__(self, token, table_url=TABLE_URL, threads=None, memory_limit=None):
+    def __init__(self, status, text):
+        super().__init__(f"Manifest request failed: HTTP {status} - {text[:300]}")
+        self.status = status
+
+
+class TdmSession:
+    """One authenticated DuckDB connection.
+
+    Articles are the view ``tdm_data``. If the token also covers the publication locations
+    table, it is loaded as the local table ``tdm_locations`` and ``has_locations`` is True.
+    """
+
+    def __init__(
+        self, token, table_url=TABLE_URL, threads=None, memory_limit=None, locations_url=LOCATIONS_URL
+    ):
         if not token:
             raise ValueError("A token is required.")
-        self.token, self.table_url = token, table_url
+        self.token, self.table_url, self.locations_url = token, table_url, locations_url
+        self.has_locations = False
         self.con = duckdb.connect()
         self._configure(threads, memory_limit)
-        self.files = self._manifest()
+        self.files = self._manifest(self.table_url)
+        print(f"  {len(self.files):,} parquet files in the table")
         self._create_view(self.files)
+        if locations_url:
+            self._load_locations()
 
     # -- setup ---------------------------------------------------------------------------
     def _configure(self, threads, memory_limit):
@@ -90,21 +109,42 @@ class TdmSession:
             {"auth": f"Bearer {self.token}"},
         )
 
-    def _manifest(self):
-        sep = "&" if "?" in self.table_url else "?"
-        with timed("manifest"):
+    def _manifest(self, url, label="manifest"):
+        sep = "&" if "?" in url else "?"
+        with timed(label):
             r = requests.get(
-                f"{self.table_url}{sep}manifest=1",
+                f"{url}{sep}manifest=1",
                 headers={"Authorization": f"Bearer {self.token}"},
                 timeout=60,
             )
             if not r.ok:
-                raise RuntimeError(f"Manifest request failed: HTTP {r.status_code} - {r.text[:300]}")
+                raise ManifestError(r.status_code, r.text)
             files = r.json()["files"]
         if not files:
             raise RuntimeError("Manifest returned no files")
-        print(f"  {len(files):,} parquet files in the table")
         return files
+
+    def _load_locations(self):
+        """Copy the (small) publication locations table into this session as ``tdm_locations``.
+
+        Articles stay usable if this fails, so problems are reported rather than raised.
+        """
+        try:
+            files = self._manifest(self.locations_url, "locations manifest")
+            self.con.execute(
+                f"CREATE OR REPLACE TABLE tdm_locations AS SELECT * FROM read_parquet({list(files)!r})"
+            )
+            n = self.con.execute("SELECT count(*) FROM tdm_locations").fetchone()[0]
+        except ManifestError as e:
+            if e.status in (401, 403):
+                print("  tdm_locations not available: this token does not cover the publication locations table")
+            else:
+                print(f"  tdm_locations not available: {e}")
+        except (RuntimeError, requests.RequestException, duckdb.Error) as e:
+            print(f"  tdm_locations not available: {e}")
+        else:
+            self.has_locations = True
+            print(f"  {n:,} publication locations in tdm_locations")
 
     def _create_view(self, files):
         self.con.execute(f"CREATE OR REPLACE VIEW tdm_data AS SELECT * FROM read_parquet({list(files)!r})")
@@ -136,6 +176,9 @@ _CURRENT = None
 
 def connect(token=None, table_url=TABLE_URL, **kwargs):
     """Connect to the corpus and make the session current for :func:`scope` and :func:`q`.
+
+    Creates ``tdm_data`` (articles) and, if the token covers it, ``tdm_locations`` (where each
+    publication is based). Pass ``locations_url=None`` to skip the locations table.
 
     Token lookup order: the ``token`` argument, then the ``TDM_TOKEN`` environment variable.
     If neither is set and you are in a notebook, a password box and Connect button are shown

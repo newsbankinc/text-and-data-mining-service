@@ -4,8 +4,9 @@ This guide takes you from nothing to your first query against the NewsBank TDM c
 
 ## What you need
 
-1. **An access token** issued by NewsBank. Tokens are time-limited; when one expires, request a
-   new one. Treat your token like a password: don't commit it, paste it into a shared notebook,
+1. **An access token** issued by NewsBank. Tokens last one hour at most; when one
+   expires, request a new one and run `connect()` again. To use the publication locations table, your
+   token must cover it as well as the articles table. Treat your token like a password: don't commit it, paste it into a shared notebook,
    or post it in an issue.
 2. **A notebook environment:** [Google Colab](https://colab.research.google.com/) (no install) or
    a local Jupyter setup.
@@ -18,7 +19,7 @@ This guide takes you from nothing to your first query against the NewsBank TDM c
 | [TDM_py_Starter.ipynb](../notebooks/TDM_py_Starter.ipynb) | Python 3 | Token entry widget, pandas output |
 | [TDM_R_Starter.ipynb](../notebooks/TDM_R_Starter.ipynb) | R | Set the token as an environment variable or paste it into the connect cell |
 
-Both use the NewsBank client package for their language (installed in the first cell) and connect to the same table with [DuckDB](https://duckdb.org/), which reads the Parquet files
+Both use the NewsBank client package for their language (installed in the first cell) and connect to the same tables with [DuckDB](https://duckdb.org/), which reads the Parquet files
 over HTTPS and only downloads the columns and files your query needs.
 
 ### In Google Colab
@@ -60,6 +61,9 @@ The notebooks and packages share one API: `connect()`, `scope(start, end)` and `
 - **Manifest:** `GET <endpoint>?manifest=1` returns JSON with a `files` list of all Parquet file
   URLs (over 20,000) plus the table version. The notebooks read it once and expose the files as
   a SQL view named `tdm_data`.
+- **Publication locations:** a second, small table at
+  `https://tdm.newsbank.io/gold2/tdm_gold_publication_locations/` works the same way and is loaded as
+  `tdm_locations`. See [Publication locations](dataset.md#publication-locations).
 
 ### How big is the data?
 
@@ -116,10 +120,13 @@ The corpus is large. A few habits keep queries fast and your notebook from runni
    `WHERE article_date ...` on the full view can take many minutes, because every file is
    considered. As a guide, counting one week takes about a second; entity or token aggregations
    over a week of data take one to two minutes.
-2. **Select only the columns you need.** `snippet`, `tokenized` and `entities` are the heavy ones.
-3. **Download once, analyze locally.** The notebooks save a working extract to a local Parquet
+2. **Narrow by publication.** Use `tdm_locations` to pick publications by city, state, country or
+   region, and filter `tdm_data` on their `publisher_id`. Do this together with `scope()`, not
+   instead of it: only the date window reduces the number of files read.
+3. **Select only the columns you need.** `snippet`, `tokenized` and `entities` are the heavy ones.
+4. **Download once, analyze locally.** The notebooks save a working extract to a local Parquet
    file so later steps don't re-query the remote source. Start with a small window.
-4. **De-duplicate** when you need one row per article. See
+5. **De-duplicate** when you need one row per article. See
    [Updates and duplicates](dataset.md#updates-and-duplicates).
 
 ## Next steps

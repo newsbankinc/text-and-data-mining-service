@@ -10,6 +10,7 @@ library(newsbanktdm)
 connect()                          # reads the TDM_TOKEN environment variable
 scope("2020-03-11", "2020-03-11")  # limit to a date window before heavy queries
 q("SELECT count(*) FROM tdm_data")
+q("SELECT * FROM tdm_locations LIMIT 5")  # where each publication is based
 ```
 
 Attaching the package masks `base::q()` (quit R). Call `base::q()` if you need to quit.
