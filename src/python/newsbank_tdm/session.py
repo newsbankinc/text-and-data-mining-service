@@ -2,7 +2,7 @@
 
 Public API (kept identical to the R package; see docs/api.md):
 
-    connect(token=None, table_url=TABLE_URL, locations_url=LOCATIONS_URL, ...) -> TdmSession
+    connect(token=None, table_url=TABLE_URL, demo=False, locations_url=LOCATIONS_URL, ...) -> TdmSession
     scope(start, end)                              -> None
     q(sql, label="query")                          -> pandas.DataFrame
 """
@@ -12,6 +12,7 @@ import contextlib
 import os
 import re
 import time
+from pathlib import Path
 
 import duckdb
 import requests
@@ -20,6 +21,9 @@ TABLE_URL = "https://tdm.newsbank.io/gold/tdm_gold_external/"
 LOCATIONS_URL = "https://tdm.newsbank.io/gold2/tdm_gold_publication_locations/"
 TERMS_URL = "https://www.newsbank.com/terms-use-electronic-products"
 TERMS_NOTICE = f"By connecting you accept and acknowledge the NewsBank Terms of Use: {TERMS_URL}"
+
+DEMO_DIR = Path(__file__).resolve().parent / "demo_data"
+DEMO_NOTICE = "DEMO MODE: every article and publication here is invented. No token needed."
 
 _DATE_IN_PATH = re.compile(r"article_date=(\d{4}-\d{2}-\d{2})")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -57,23 +61,40 @@ class ManifestError(RuntimeError):
         self.status = status
 
 
+def demo_files():
+    """Return ``(article files, location files)`` for the invented data shipped in this package."""
+    articles = sorted(p.as_posix() for p in (DEMO_DIR / "articles").glob("article_date=*/*.parquet"))
+    if not articles:
+        raise RuntimeError(f"Demo data not found in {DEMO_DIR}. Reinstall newsbank-tdm.")
+    return articles, [(DEMO_DIR / "locations.parquet").as_posix()]
+
+
 class TdmSession:
     """One authenticated DuckDB connection.
 
     Articles are the view ``tdm_data``. If the token also covers the publication locations
     table, it is loaded as the local table ``tdm_locations`` and ``has_locations`` is True.
+
+    With ``demo=True`` both come from invented data shipped in the package: no token, no network.
     """
 
     def __init__(
-        self, token, table_url=TABLE_URL, threads=None, memory_limit=None, locations_url=LOCATIONS_URL
+        self,
+        token=None,
+        table_url=TABLE_URL,
+        threads=None,
+        memory_limit=None,
+        locations_url=LOCATIONS_URL,
+        demo=False,
     ):
-        if not token:
+        if not token and not demo:
             raise ValueError("A token is required.")
         self.token, self.table_url, self.locations_url = token, table_url, locations_url
+        self.demo = bool(demo)
         self.has_locations = False
         self.con = duckdb.connect()
         self._configure(threads, memory_limit)
-        self.files = self._manifest(self.table_url)
+        self.files = demo_files()[0] if self.demo else self._manifest(self.table_url)
         print(f"  {len(self.files):,} parquet files in the table")
         self._create_view(self.files)
         if locations_url:
@@ -82,8 +103,9 @@ class TdmSession:
     # -- setup ---------------------------------------------------------------------------
     def _configure(self, threads, memory_limit):
         c = self.con
-        c.execute("INSTALL httpfs")
-        c.execute("LOAD httpfs")
+        if not self.demo:
+            c.execute("INSTALL httpfs")
+            c.execute("LOAD httpfs")
         tmp = "/content/duckdb_tmp" if os.path.isdir("/content") else "./duckdb_tmp"
         os.makedirs(tmp, exist_ok=True)
         c.execute(f"SET temp_directory='{tmp}'")
@@ -96,6 +118,8 @@ class TdmSession:
             "SET http_keep_alive=true",
             "SET preserve_insertion_order=false",
         ):
+            if self.demo and "http" in stmt:
+                continue  # setting these makes DuckDB download httpfs, which demo mode doesn't need
             try:
                 c.execute(stmt)
             except duckdb.Error:
@@ -104,10 +128,11 @@ class TdmSession:
             c.execute(f"SET threads TO {int(threads)}")
         if memory_limit:
             c.execute("SET memory_limit=?", [str(memory_limit)])
-        c.execute(
-            "CREATE OR REPLACE SECRET tdm_http (TYPE HTTP, EXTRA_HTTP_HEADERS MAP {'Authorization': $auth})",
-            {"auth": f"Bearer {self.token}"},
-        )
+        if not self.demo:
+            c.execute(
+                "CREATE OR REPLACE SECRET tdm_http (TYPE HTTP, EXTRA_HTTP_HEADERS MAP {'Authorization': $auth})",
+                {"auth": f"Bearer {self.token}"},
+            )
 
     def _manifest(self, url, label="manifest"):
         sep = "&" if "?" in url else "?"
@@ -130,7 +155,7 @@ class TdmSession:
         Articles stay usable if this fails, so problems are reported rather than raised.
         """
         try:
-            files = self._manifest(self.locations_url, "locations manifest")
+            files = demo_files()[1] if self.demo else self._manifest(self.locations_url, "locations manifest")
             self.con.execute(
                 f"CREATE OR REPLACE TABLE tdm_locations AS SELECT * FROM read_parquet({list(files)!r})"
             )
@@ -157,7 +182,11 @@ class TdmSession:
         """
         picked = select_files(self.files, start, end)
         if not picked:
-            raise ValueError(f"No files between {start} and {end}")
+            hint = ""
+            if self.demo:
+                days = sorted(_DATE_IN_PATH.search(f).group(1) for f in self.files)
+                hint = f". The demo data covers {days[0]} to {days[-1]}"
+            raise ValueError(f"No files between {start} and {end}{hint}")
         self._create_view(picked)
         print(f"  tdm_data now covers {start} to {end} ({len(picked):,} files)")
 
@@ -174,32 +203,48 @@ class TdmSession:
 _CURRENT = None
 
 
-def connect(token=None, table_url=TABLE_URL, **kwargs):
+def connect(token=None, table_url=TABLE_URL, demo=False, **kwargs):
     """Connect to the corpus and make the session current for :func:`scope` and :func:`q`.
 
     Creates ``tdm_data`` (articles) and, if the token covers it, ``tdm_locations`` (where each
     publication is based). Pass ``locations_url=None`` to skip the locations table.
 
+    ``demo=True`` connects to a small set of invented data shipped with the package instead of the
+    service. The tables and columns are the same, so the same queries run on both. Any token is
+    ignored. The default is ``demo=False``, the real corpus.
+
     Token lookup order: the ``token`` argument, then the ``TDM_TOKEN`` environment variable.
     If neither is set and you are in a notebook, a password box and Connect button are shown
-    instead (the token is never stored in the notebook file).
+    instead; VS Code asks in its own input box. The token is never stored in the notebook file.
     """
     global _CURRENT
-    token = token or os.environ.get("TDM_TOKEN")
-    print(TERMS_NOTICE)
-    if token:
-        if _CURRENT is not None:
-            try:
-                _CURRENT.close()
-            except Exception:
-                pass
-        _CURRENT = TdmSession(token, table_url, **kwargs)
-        print("Connected.")
-        return _CURRENT
-    from .widgets import show_connect_widget
+    token = None if demo else token or os.environ.get("TDM_TOKEN")
+    print(DEMO_NOTICE if demo else TERMS_NOTICE)
+    if not token and not demo:
+        if _CURRENT is not None and _CURRENT.demo:
+            # Leaving demo mode: until a token is entered, queries must fail rather than quietly
+            # return invented data.
+            _CURRENT.close()
+            _CURRENT = None
+        from . import widgets
 
-    show_connect_widget(lambda tok: connect(tok, table_url, **kwargs))
-    return None
+        if not widgets.in_vscode():
+            widgets.show_connect_widget(lambda tok: connect(tok, table_url, **kwargs))
+            return None
+        token = widgets.prompt_for_token()
+        if not token:
+            print("No token entered. Run this cell again to connect.")
+            return None
+    if _CURRENT is not None:
+        try:
+            _CURRENT.close()
+        except Exception:
+            pass
+    if demo:
+        kwargs["demo"] = True
+    _CURRENT = TdmSession(token, table_url, **kwargs)
+    print("Connected.")
+    return _CURRENT
 
 
 def current_session():

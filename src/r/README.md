@@ -13,6 +13,9 @@ q("SELECT count(*) FROM tdm_data")
 q("SELECT * FROM tdm_locations LIMIT 5")  # where each publication is based
 ```
 
+No token yet? `connect(demo = TRUE)` loads a small set of invented articles with the same tables and
+columns.
+
 Attaching the package masks `base::q()` (quit R). Call `base::q()` if you need to quit.
 
 See [docs/api.md](../../docs/api.md) for the full API shared with the Python package, and

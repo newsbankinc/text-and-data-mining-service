@@ -26,3 +26,6 @@ Terms = "https://www.newsbank.com/terms-use-electronic-products"
 
 [tool.setuptools.packages.find]
 include = ["newsbank_tdm*"]
+
+[tool.setuptools.package-data]
+newsbank_tdm = ["demo_data/*.parquet", "demo_data/articles/*/*.parquet"]

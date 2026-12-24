@@ -16,6 +16,12 @@ FILES = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def not_in_vscode(monkeypatch):
+    """Behave the same when the tests are started from VS Code."""
+    monkeypatch.delenv("VSCODE_PID", raising=False)
+
+
 def test_public_api_names():
     for name in ("connect", "scope", "q", "TdmSession"):
         assert hasattr(tdm, name)
@@ -203,3 +209,85 @@ def test_live_locations():
         "SELECT count(*) AS n FROM tdm_data WHERE publisher_id IN (SELECT publisher_id FROM tdm_locations)"
     )
     assert int(df["n"][0]) > 0
+
+
+# -- demo mode -----------------------------------------------------------------------------
+@pytest.fixture
+def demo(monkeypatch, tmp_path):
+    """Demo mode must work with no token and no network, and ignore a token that is set."""
+    def no_network(*a, **k):
+        raise AssertionError("demo mode must not use the network")
+
+    monkeypatch.setattr(s.requests, "get", no_network)
+    monkeypatch.setattr(s, "_CURRENT", None)
+    monkeypatch.setenv("TDM_TOKEN", "should-be-ignored")
+    monkeypatch.chdir(tmp_path)
+    return tdm.connect(demo=True)
+
+
+def test_demo_connects_offline(demo, capsys):
+    assert demo.demo and demo.has_locations and demo.token is None
+    assert not tdm.q("SELECT loaded FROM duckdb_extensions() WHERE extension_name = 'httpfs'")["loaded"].any()
+    assert "skipped" not in capsys.readouterr().out
+    tdm.scope("1992-08-25", "1992-08-26")
+    days = tdm.q("SELECT DISTINCT article_date AS d FROM tdm_data ORDER BY 1")["d"].astype(str).tolist()
+    assert days == ["1992-08-25", "1992-08-26"]
+
+
+def test_demo_schema_matches_live_table(demo):
+    got = tdm.q("DESCRIBE tdm_data").set_index("column_name")["column_type"].to_dict()
+    text = dict.fromkeys(
+        ("nb_internal_id", "publisher_id", "publisher_internal_id", "nb_internal_dataset", "paper_name",
+         "snippet", "_change_type"), "VARCHAR")
+    assert got == {
+        **text, "tokenized": "VARCHAR[]", "entities": 'STRUCT("text" VARCHAR, "label" VARCHAR)[]',
+        "__START_AT": "TIMESTAMP", "__END_AT": "TIMESTAMP", "article_date": "DATE",
+    }
+    assert tdm.q("DESCRIBE tdm_locations")["column_name"].tolist() == [
+        "publisher_id", "language", "paper_name", "city", "state", "country", "county", "Continent", "Region"]
+
+
+def test_demo_is_labeled_and_joins_up(demo):
+    r = tdm.q("""SELECT count(*) FILTER (nb_internal_dataset <> 'DEMO' OR paper_name NOT LIKE '%Demo%'
+                                         OR snippet NOT LIKE '[Demo article]%') AS unlabeled,
+                        count(*) FILTER (publisher_id NOT IN (SELECT publisher_id FROM tdm_locations)) AS orphans
+                 FROM tdm_data""")
+    assert r.iloc[0].tolist() == [0, 0]
+
+
+def test_demo_scope_outside_window_says_what_is_covered(demo):
+    with pytest.raises(ValueError, match="1992-08-17 to 1992-09-06"):
+        tdm.scope("2020-03-11", "2020-03-11")
+
+
+def test_leaving_demo_without_a_token_ends_the_demo_session(demo, monkeypatch):
+    import newsbank_tdm.widgets as w
+
+    monkeypatch.delenv("TDM_TOKEN")
+    monkeypatch.setattr(w, "show_connect_widget", lambda cb: None)
+    tdm.connect()
+    with pytest.raises(RuntimeError, match="Not connected"):
+        tdm.q("SELECT 1")
+
+
+def test_demo_is_off_by_default(fake_service):
+    assert tdm.connect("tok").demo is False
+
+
+def test_both_packages_ship_the_same_demo_data():
+    r_dir = s.Path(__file__).resolve().parents[2] / "r/inst/demo_data"
+    ours = {p.relative_to(s.DEMO_DIR): p.read_bytes() for p in s.DEMO_DIR.rglob("*.parquet")}
+    assert len(ours) == 22
+    assert ours == {p.relative_to(r_dir): p.read_bytes() for p in r_dir.rglob("*.parquet")}
+
+
+@pytest.mark.parametrize("typed,connected", [(" tok ", True), ("", False)])
+def test_vscode_asks_in_its_own_input_box(fake_service, monkeypatch, capsys, typed, connected):
+    import newsbank_tdm.widgets as w
+
+    monkeypatch.delenv("TDM_TOKEN", raising=False)
+    monkeypatch.setenv("VSCODE_PID", "1")
+    monkeypatch.setattr(w, "show_connect_widget", lambda cb: pytest.fail("widget used in VS Code"))
+    monkeypatch.setattr(w.getpass, "getpass", lambda prompt: typed)
+    assert (tdm.connect() is not None) == connected
+    assert ("Connected." if connected else "No token entered") in capsys.readouterr().out

@@ -3,6 +3,7 @@
     from newsbank_tdm import connect, scope, q
 
     connect()                          # token box, or reads TDM_TOKEN
+    connect(demo=True)                 # or: invented sample data, no token needed
     scope("2020-03-11", "2020-03-11")  # limit to a date window first
     df = q("SELECT * FROM tdm_data LIMIT 10")
 

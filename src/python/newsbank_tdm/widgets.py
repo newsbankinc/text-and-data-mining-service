@@ -1,7 +1,21 @@
 """Notebook token-entry widget. The token lives only in the widget, never in the notebook file."""
 from __future__ import annotations
 
+import getpass
+import os
+
 from .session import TERMS_URL
+
+
+def in_vscode():
+    """True when the kernel was started by VS Code, where the widget below can stall the notebook."""
+    return "VSCODE_PID" in os.environ
+
+
+def prompt_for_token():
+    """Ask for the token with VS Code's own input box (top of the window). Returns "" if left empty."""
+    print("Paste your access token in the box at the top of the VS Code window, then press Enter.")
+    return getpass.getpass("NewsBank access token: ").strip()
 
 
 def show_connect_widget(on_token):

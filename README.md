@@ -28,6 +28,8 @@ Start with **[Getting started](docs/getting-started.md)**, then read the **[data
 ## Repository layout
 ```
 .
+├── demo/             Demo notebook on invented data, no token needed
+│   └── TDM_py_Demo.ipynb
 ├── docs/             Documentation and images
 │   ├── getting-started.md   Access, setup and efficient querying
 │   ├── api.md               connect / scope / q, shared by Python and R
@@ -40,6 +42,7 @@ Start with **[Getting started](docs/getting-started.md)**, then read the **[data
 ├── src/              Client packages used by the notebooks
 │   ├── python/              `newsbank-tdm` (pip-installable)
 │   └── r/                   `newsbanktdm` (installable with remotes)
+├── tools/            Script that generates the demo data
 ├── LICENSE
 └── README.md
 ```

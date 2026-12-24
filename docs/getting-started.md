@@ -16,10 +16,11 @@ This guide takes you from nothing to your first query against the NewsBank TDM c
 
 | Notebook | Language | Notes |
 |----------|----------|-------|
+| [TDM_py_Demo.ipynb](../demo/TDM_py_Demo.ipynb) | Python 3 | **No token needed.** Follows a news story on invented data; one setting switches it to the real corpus |
 | [TDM_py_Starter.ipynb](../notebooks/TDM_py_Starter.ipynb) | Python 3 | Token entry widget, pandas output |
 | [TDM_R_Starter.ipynb](../notebooks/TDM_R_Starter.ipynb) | R | Set the token as an environment variable or paste it into the connect cell |
 
-Both use the NewsBank client package for their language (installed in the first cell) and connect to the same tables with [DuckDB](https://duckdb.org/), which reads the Parquet files
+All of them use the NewsBank client package for their language (installed in the first cell) and connect to the same tables with [DuckDB](https://duckdb.org/), which reads the Parquet files
 over HTTPS and only downloads the columns and files your query needs.
 
 ### In Google Colab
