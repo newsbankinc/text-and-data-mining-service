@@ -15,16 +15,16 @@ change one language, change the other and update this page in the same commit.
 Python:
 
 ```bash
-pip install "newsbank-tdm @ git+https://github.com/newsbankinc/text-and-data-mining-service@v0.2.0#subdirectory=src/python"
+pip install "newsbank-tdm @ git+https://github.com/newsbankinc/text-and-data-mining-service@v0.3.0#subdirectory=src/python"
 ```
 
 R:
 
 ```r
-remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.2.0")
+remotes::install_github("newsbankinc/text-and-data-mining-service", subdir = "src/r", ref = "v0.3.0")
 ```
 
-Pin a release tag (`v0.2.0`) so a later change cannot silently alter a saved notebook.
+Pin a release tag (`v0.3.0`) so a later change cannot silently alter a saved notebook.
 
 ## `connect`
 
@@ -59,8 +59,7 @@ The token is never stored in a notebook file. Do not paste it into code cells.
 the same `tdm_data` and `tdm_locations` tables, with the same columns and types, so a query written
 in demo mode also runs on the real corpus. Drop `demo=True` to switch; the default is `False`.
 
-Demo mode is newer than `v0.2.0`. Until the next release, install from `main` to use it, or open the
-[demo notebook](../demo/TDM_py_Demo.ipynb), which installs the right version for you.
+The [demo notebook](../demo/TDM_py_Demo.ipynb) shows it in use. Needs `v0.3.0` or later.
 
 - **Everything in it is invented:** the papers, people, companies, events and article text. Only the
   city, state and region names are real. Every row has `nb_internal_dataset = 'DEMO'`. Don't draw

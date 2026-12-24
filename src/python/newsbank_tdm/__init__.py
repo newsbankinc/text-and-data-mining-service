@@ -21,7 +21,7 @@ from .session import (
     select_files,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = [
     "LOCATIONS_URL",
     "TABLE_URL",
