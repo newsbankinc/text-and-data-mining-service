@@ -65,7 +65,7 @@ TdmSession <- R6::R6Class("TdmSession",
       if (!is.null(locations_url)) private$load_locations()
     },
     # Limit tdm_data to articles with article_date between start and end (inclusive).
-    # Do this before heavy queries: the full table is roughly 20,000 files.
+    # Do this before heavy queries: the full table is very large.
     scope = function(start, end) {
       pick <- select_files(self$files, start, end)
       if (!length(pick)) stop(sprintf("No files between %s and %s", start, end))

@@ -59,7 +59,7 @@ The notebooks and packages share one API: `connect()`, `scope(start, end)` and `
 - **Authentication:** every request carries `Authorization: Bearer <token>`. The notebooks set
   this for you.
 - **Manifest:** `GET <endpoint>?manifest=1` returns JSON with a `files` list of all Parquet file
-  URLs (over 20,000) plus the table version. The notebooks read it once and expose the files as
+  URLs plus the table version. The notebooks read it once and expose the files as
   a SQL view named `tdm_data`.
 - **Publication locations:** a second, small table at
   `https://tdm.newsbank.io/gold2/tdm_gold_publication_locations/` works the same way and is loaded as
@@ -78,8 +78,8 @@ content is added, so treat them as a guide.
 | Articles per day | about 62,500 | about 36,600 | |
 | Size per day (compressed) | about 135 MB | | about 946 MB |
 
-- **Whole corpus:** over 1 billion rows spanning over 20,000 files and more than 17,000 days,
-  over 2 TB compressed, and updated daily.
+- **Whole corpus:** over 1 billion rows spanning more than 17,000 days, over 2 TB compressed,
+  and updated daily.
 - **Per article:** about 2.2 KB compressed with all columns.
 - **Recent years are much larger.** Days since 2010 average 120,000 to 150,000 articles and
   250 to 300 MB. Days before 1980 hold only a handful. A busy recent day, such as the default

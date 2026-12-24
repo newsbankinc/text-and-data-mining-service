@@ -8,8 +8,7 @@ pipeline.
 - **Format:** Parquet files, partitioned by `article_date` (one folder per day).
 - **Coverage:** `article_date` from 1959-05-01 to 2026-12-31 (some future-dated rows exist for
   scheduled content such as upcoming events).
-- **Scale:** over 1 billion rows spanning over 20,000 files (over 2 TB compressed), updated
-  daily; a single busy day holds about 200,000 articles. See
+- **Scale:** over 1 billion rows (over 2 TB compressed), updated daily; a single busy day holds about 200,000 articles. See
   [How big is the data?](getting-started.md#how-big-is-the-data) for per-file and per-day sizes.
 - **Access:** read-only over HTTPS with a bearer token. See [Getting started](getting-started.md).
 

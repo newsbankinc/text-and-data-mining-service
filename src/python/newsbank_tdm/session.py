@@ -153,7 +153,7 @@ class TdmSession:
     def scope(self, start, end):
         """Limit ``tdm_data`` to articles with ``article_date`` between start and end (inclusive).
 
-        Do this before heavy queries: the full table is roughly 20,000 files.
+        Do this before heavy queries: the full table is very large.
         """
         picked = select_files(self.files, start, end)
         if not picked:
