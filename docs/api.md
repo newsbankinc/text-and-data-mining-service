@@ -40,10 +40,9 @@ Behavior common to both:
   [Terms of Use](https://www.newsbank.com/terms-use-electronic-products).
 - Sends `Authorization: Bearer <token>` to the TDM service host only.
 - Requests the manifest (`?manifest=1`), then creates the view `tdm_data` over every file.
-- Loads the publication locations table into the session as `tdm_locations`. This needs a token
-  that covers both tables. If the token does not cover it, or it cannot be loaded, `connect()`
-  prints `tdm_locations not available` with the reason and continues with articles only. The
-  session's `has_locations` field says which happened.
+- Loads the publication locations table into the session as `tdm_locations`. The token covers
+  both tables. If the locations table cannot be loaded, `connect()` prints the reason and continues
+  with articles only. The session's `has_locations` field says which happened.
 - Pass `locations_url=None` (R: `locations_url = NULL`) to skip the locations table.
 - Replaces any previous session. The newest `connect()` is the "current" session that
   `scope()` and `q()` act on.

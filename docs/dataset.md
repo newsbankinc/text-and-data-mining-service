@@ -118,15 +118,16 @@ QUALIFY row_number() OVER (PARTITION BY nb_internal_id ORDER BY __START_AT DESC)
 
 ## Publication locations
 
-`tdm_gold_publication_locations` says where each publication is based. Use it to choose which
-publications to study, then pull their articles for a date window. The client packages load it as
+`tdm_gold_publication_locations` is a small table of publications and where each one is
+based. Use it to find publishers by location, then use their `publisher_id` values, along with a
+date window, to limit what you pull from the corpus. The client packages load it as
 `tdm_locations`.
 
 - **Size:** about 15,000 rows, one per publication (with a few repeats), in one small file.
 - **Link to articles:** `publisher_id`, present in both tables.
 - **Dates:** none. `scope()` does not affect it.
 - **Endpoint:** `https://tdm.newsbank.io/gold2/tdm_gold_publication_locations/` (note `gold2`; articles
-  are under `gold`). Your token must cover both tables.
+  are under `gold`). The same token covers both tables.
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -143,8 +144,11 @@ publications to study, then pull their articles for a date window. The client pa
 Missing values are empty strings (`''`), not nulls, so test with `state <> ''`.
 
 About 50 publications have more than one row, usually because of a name variant or a different
-place or county. Filter with
-`publisher_id IN (SELECT ...)`; a plain `JOIN` would return their articles more than once.
+place or county, so de-duplicate the IDs you collect.
+
+Treat this table as a lookup list, not something to join. Get the IDs first, then filter `tdm_data`
+with `publisher_id IN ('ID1', 'ID2', ...)`. A `JOIN` against the corpus is slow, and returns articles
+more than once for the publications with repeated rows.
 
 The location is where the publication is based, not what an article is about. For places mentioned in
 an article, use the `GPE` and `LOC` [entities](#entities).
@@ -184,11 +188,27 @@ variants `'coronavirus,'` and `'coronavirus.'`):
 SELECT count(*) FROM tdm_data WHERE list_contains(tokenized, 'coronavirus')
 ```
 
-Articles per day from publications based in one state:
+Publishers based in one state:
 
 ```sql
-SELECT article_date, count(*) AS articles
+SELECT publisher_id, paper_name, city, county
+FROM tdm_locations WHERE state = 'FL' ORDER BY paper_name
+```
+
+Articles from the publishers you picked (put their IDs in the list):
+
+```sql
+SELECT article_date, publisher_id, paper_name, snippet
 FROM tdm_data
-WHERE publisher_id IN (SELECT publisher_id FROM tdm_locations WHERE state = 'FL')
-GROUP BY 1 ORDER BY 1
+WHERE publisher_id IN ('ID1', 'ID2')
+LIMIT 100
+```
+
+Articles on a topic from those publishers:
+
+```sql
+SELECT publisher_id, any_value(paper_name) AS paper_name, count(*) AS hits
+FROM tdm_data
+WHERE publisher_id IN ('ID1', 'ID2') AND list_contains(tokenized, 'coronavirus')
+GROUP BY 1 ORDER BY hits DESC
 ```

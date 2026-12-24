@@ -5,9 +5,9 @@ This guide takes you from nothing to your first query against the NewsBank TDM c
 ## What you need
 
 1. **An access token** issued by NewsBank. Tokens last one hour at most; when one
-   expires, request a new one and run `connect()` again. To use the publication locations table, your
-   token must cover it as well as the articles table. Treat your token like a password: don't commit it, paste it into a shared notebook,
-   or post it in an issue.
+   expires, request a new one and run `connect()` again. The token covers both the articles and
+   the publication locations tables. Treat it like a password: don't commit it, paste it into a
+   shared notebook, or post it in an issue.
 2. **A notebook environment:** [Google Colab](https://colab.research.google.com/) (no install) or
    a local Jupyter setup.
 3. **Acceptance of the NewsBank [Terms of Use](https://www.newsbank.com/terms-use-electronic-products).** Connecting from a notebook counts as accepting them.
@@ -121,7 +121,8 @@ The corpus is large. A few habits keep queries fast and your notebook from runni
    considered. As a guide, counting one week takes about a second; entity or token aggregations
    over a week of data take one to two minutes.
 2. **Narrow by publication.** Use `tdm_locations` to pick publications by city, state, country or
-   region, and filter `tdm_data` on their `publisher_id`. Do this together with `scope()`, not
+   region, then filter `tdm_data` on that list of `publisher_id` values rather than joining the
+   two tables. Do this together with `scope()`, not
    instead of it: only the date window reduces the number of files read.
 3. **Select only the columns you need.** `snippet`, `tokenized` and `entities` are the heavy ones.
 4. **Download once, analyze locally.** The notebooks save a working extract to a local Parquet
