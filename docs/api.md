@@ -37,7 +37,8 @@ Pin a release tag (`v0.3.0`) so a later change cannot silently alter a saved not
 Behavior common to both:
 
 - Prints the Terms of Use notice before connecting. Connecting means you accept the
-  [Terms of Use](https://www.newsbank.com/terms-use-electronic-products).
+  [Terms of Use](https://www.newsbank.com/terms-use-electronic-products). Demo mode prints a demo
+  notice instead.
 - Sends `Authorization: Bearer <token>` to the TDM service host only.
 - Requests the manifest (`?manifest=1`), then creates the view `tdm_data` over every file.
 - Loads the publication locations table into the session as `tdm_locations`. The token covers
@@ -79,8 +80,8 @@ Limits `tdm_data` to articles whose `article_date` is between `start` and `end`,
 - `start` and `end` are `"YYYY-MM-DD"` strings. Anything else is an error, as is `start > end`.
 - Works from the partition folder in each file path, so it does not read any data. It is
   instant and makes later queries much faster.
-- Errors if no files fall in the window (some days are empty; the corpus runs from 1959-05-01
-  to 2026-12-31).
+- Errors if no files fall in the window (some days are empty; the corpus starts on
+  1959-05-01).
 - Applies to `tdm_data` only. `tdm_locations` has no dates.
 - Each call starts again from the full file list, so you can call it repeatedly to change the
   window.

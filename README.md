@@ -21,21 +21,22 @@
 
 ## Overview
 
-The NewsBank Text and Data Mining (TDM) service gives researchers read-only, programmatic access to a large corpus of news articles, with tokenized text and named entities already extracted. This repository holds the starter notebooks and documentation for working with it.
+The NewsBank Text and Data Mining (TDM) service gives researchers read-only, programmatic access to a large corpus of news articles, with tokenized text and named entities already extracted. This repository holds the starter notebooks, a demo, the Python and R client packages, and documentation for working with it.
 
-Start with **[Getting started](docs/getting-started.md)**, then read the **[dataset reference](docs/dataset.md)**.
+No token yet? Try the **[demo](demo/README.md)**, which runs on invented data. Otherwise, start with **[Getting started](docs/getting-started.md)**, then read the **[dataset reference](docs/dataset.md)**.
 
 ## Repository layout
 ```
 .
 ├── demo/             Demo notebook on invented data, no token needed
+│   ├── README.md            How to run it, and where the demo data is
 │   └── TDM_py_Demo.ipynb
 ├── docs/             Documentation and images
 │   ├── getting-started.md   Access, setup and efficient querying
 │   ├── api.md               connect / scope / q, shared by Python and R
 │   ├── dataset.md           Columns, tokenization, stopwords, entities
 │   ├── stopwords.txt        The stopword list applied to `tokenized`
-│   └── images/              Branding and diagram assets
+│   └── images/              NewsBank logo
 ├── notebooks/        Starter notebooks
 │   ├── TDM_py_Starter.ipynb
 │   └── TDM_R_Starter.ipynb
@@ -60,6 +61,7 @@ Data endpoint: `https://tdm.newsbank.io/gold/tdm_gold_external/`
 - TDM Researcher Terms and Conditions
 - [Terms of Use for Electronic Products](https://www.newsbank.com/terms-use-electronic-products)
 - [Repository License](LICENSE): terms for the code, notebooks, documentation and other NewsBank materials in this repository
+- [Demo](demo/README.md): try the service on invented data, without a token
 - [Getting started](docs/getting-started.md): access, setup, working efficiently, troubleshooting
 - [API reference](docs/api.md): `connect`, `scope` and `q` in Python and R
 - [Dataset reference](docs/dataset.md): columns, tokenization and stopwords, entities, duplicates, example queries
