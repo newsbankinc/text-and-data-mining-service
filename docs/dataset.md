@@ -74,6 +74,32 @@ whom why will with would you your yours yourself yourselves
 Words you might expect to be on the list but are **kept**: `can`, `just`, `now`, `also`, `may`,
 `one`, `said`, `new`, `many`, `much`, `every`, `per`, `even`, `never`, `always`.
 
+To prepare your own text the same way as `tokenized`, load the list and apply the same three steps.
+In Python:
+
+```python
+import pandas as pd
+
+url = "https://raw.githubusercontent.com/newsbankinc/text-and-data-mining-service/main/docs/stopwords.txt"
+stopwords = set(pd.read_csv(url, header=None)[0])
+
+text = "The mayor said the budget would pass on Thursday, after a long debate."
+[word for word in text.lower().split() if word not in stopwords]
+# ['mayor', 'said', 'budget', 'pass', 'thursday,', 'long', 'debate.']
+```
+
+In R:
+
+```r
+url <- "https://raw.githubusercontent.com/newsbankinc/text-and-data-mining-service/main/docs/stopwords.txt"
+stopwords <- readLines(url)
+
+text <- "The mayor said the budget would pass on Thursday, after a long debate."
+words <- strsplit(tolower(text), "\\s+")[[1]]
+words[!words %in% stopwords]
+# "mayor" "said" "budget" "pass" "thursday," "long" "debate."
+```
+
 ## Entities
 
 `entities` is a list of `{text, label}` structs extracted with [spaCy](https://spacy.io/) using
